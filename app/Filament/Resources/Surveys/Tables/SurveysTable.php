@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Filament\Resources\Surveys\Tables;
+
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Tables\Table;
+use Filament\Tables\Columns\TextColumn;
+
+class SurveysTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('date')
+                    ->date()
+                    ->sortable(),
+                TextColumn::make('service_received')
+                    ->searchable(),
+                TextColumn::make('staff.name')
+                    ->label('Staff Rated')
+                    ->searchable(),
+                TextColumn::make('responsiveness_rating'),
+                TextColumn::make('timeliness_rating'),
+                TextColumn::make('communication_rating'),
+            ])
+            ->filters([
+                //
+            ])
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+}
