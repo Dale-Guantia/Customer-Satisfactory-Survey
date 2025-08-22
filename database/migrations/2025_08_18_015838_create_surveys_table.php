@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('surveys', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('staff_id')->constrained('staffs');
-            $table->date('date');
-            $table->string('service_received');
+            $table->foreignId('staff_id')->constrained('staffs')->onDelete('cascade');
+            $table->foreignId('service_id')->constrained('services')->onDelete('cascade');
+            $table->date('submission_date');
             $table->string('responsiveness_rating');
             $table->string('timeliness_rating');
             $table->string('communication_rating');

@@ -4,166 +4,308 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customer Satisfaction Survey</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
-        /* Basic CSS for the form to match the design */
-        body { font-family: sans-serif; padding: 20px; }
-        .survey-container { max-width: 800px; margin: auto; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
-        .header { text-align: center; margin-bottom: 20px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 8px; box-sizing: border-box; }
-        .rating-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        .rating-table th, .rating-table td { border: 1px solid #ccc; padding: 10px; text-align: center; }
-        .rating-table th { background-color: #f2f2f2; }
-        .staff-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-        .staff-item { text-align: center; cursor: pointer; padding: 10px; border: 2px solid transparent; border-radius: 8px; }
-        .staff-item.selected { border-color: #3490dc; }
-        .staff-item img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
-        .staff-item span { display: block; margin-top: 5px; }
-        .btn-submit { background-color: #4CAF50; color: white; padding: 10px 20px; border: none; cursor: pointer; width: 30%; font-size: 16px; border-radius: 5px; text-align: center; display: block; margin: 10px auto; }
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: #f8f9fa;
+            font-family: 'Roboto', sans-serif;
+        }
+        .container {
+            background: transparent;
+            min-height: 100vh;
+        }
+        h2, h3, h6{
+            text-align: center;
+            padding: 0;
+            margin: 0;
+        }
+        .center-logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+        }
+        .center-logo-container img{
+            max-width: 300px;
+            height: auto;
+        }
+        .carousel-item {
+            min-height: 400px;
+        }
+        .carousel-control-prev, .carousel-control-next {
+            display: none;
+        }
+        .question-slide {
+            padding: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .carousel-indicators [data-bs-target] {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background-color: #007bff;
+        }
+        .staff-avatar {
+            width: 150px;
+            height: 150px;
+            border: 2px solid black;
+            cursor: pointer;
+        }
+        .staff-item {
+            margin: 20px;
+        }
+        .emoji-icon {
+            font-size: 5rem;
+        }
+        p {
+            text-align: center;
+        }
     </style>
 </head>
 <body>
-    <div class="survey-container">
-        <div class="header" style="text-align: left;">
-            <image src="{{ asset('storage/logo/logo-with-seal.png') }}" alt="Logo" style="width: 200px; height: auto; margin-bottom: 10px;"> &nbsp;&nbsp;
-            <image src="{{ asset('storage/logo/hrdo_logo.png') }}" alt="Logo" style="width: 80px; height: auto; margin-bottom: 10px;">
-            <h5 style="padding: 20px 0px 0px 0px; margin: 0;">HUMAN RESOURCE DEVELPOMENT OFFICE</h5>
-            <h3 style="padding: 5px 0px 0px 0px; margin: 0;">CUSTOMER SATISFACTION SURVEY</h3>
-            <p style="font-size: small; padding: 5px 0px 0px 0px; margin: 0;">Please help us to improve our service by completing this survey. We value you as a customer and would appreciate your feedback. <br> (Tulungan ninyo kaming mapabuti ang aming serbisyo sa pagsagot ng survey na ito. Pinahahalagahan namin kayo at ikalulugod namin and inyong mga puna.)</p>
-        </div>
 
-        @if(session('success'))
-            <div id="success-message" style="background-color: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        <form action="{{ route('survey.submit') }}" method="POST">
-            @csrf
-
-            <div class="form-group">
-                <label for="date">Date/Petsa:</label>
-                <input type="date" id="date" name="date" value="{{ old('date') }}" required>
-                @error('date') <div style="color: red;">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-group">
-                <label for="service_received">Service/s Received/ Serbisyong Natanggap:</label>
-                <input type="text" id="service_received" name="service_received" value="{{ old('service_received') }}" required>
-                @error('service_received') <div style="color: red;">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-group">
-                <label>Attended by/ Inasikaso ni:</label>
-                <p style="font-size: 0.9em; color: #666; padding: 0; margin: 0;">Please select the staff who assisted you.</p>
-                @error('staff') <div style="color: red;">{{ $message }}</div> @enderror
-                <div class="staff-list">
-                    @foreach($staffs as $staff)
-                        <label for="staff_{{ $staff->id }}" class="staff-item">
-                            <input type="radio" id="staff_{{ $staff->id }}" name="staff_id" value="{{ $staff->id }}" style="display: none;">
-                            @if($staff->profile_picture)
-                                <img src="{{ asset('storage/' . $staff->avatar) }}" alt="{{ $staff->name }}">
-                            @else
-                                <img src="{{ $staff->getAvatarUrl() }}" alt="{{ $staff->name }}">
-                            @endif
-                            <span>{{ $staff->name }}</span>
-                        </label>
-                    @endforeach
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>Please Rate our services and check the appropriate box:</label>
-                <p style="font-size: 0.9em; color: #666;padding: 0; margin: 0;">(Maari pong bigyan ng marka and aming serbisyo at i-tsek and kaukulang kahon)</p>
-                <table class="rating-table">
-                    <thead>
-                        <tr>
-                            <th></th>
-                            <th><p style="padding: 0; margin: 0;">Very Dissatisfied</p><p style="font-size: x-small;padding: 0; margin: 0;">(Lubhang 'Di Nasiyahan)</p></th>
-                            <th><p style="padding: 0; margin: 0;">Dissatisfied</p><p style="font-size: x-small;padding: 0; margin: 0;">('Di Nasiyahan)</p></th>
-                            <th><p style="padding: 0; margin: 0;">Satisfied</p><p style="font-size: x-small;padding: 0; margin: 0;">(Nasiyahan)</p></th>
-                            <th><p style="padding: 0; margin: 0;">Very Satisfied</p><p style="font-size: x-small;padding: 0; margin: 0;">(Lubhang Nasiyahan)</p></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><p style="font-weight: bold; text-align: left;padding: 0; margin: 0;">Responsiveness (Pagtugon)</p><p style="font-size: x-small;text-align: left;padding: 0; margin: 0;">Willingness to help, assist, and provide promt service (Handang tumugon at magbigay ng mabilis na serbisyo)</p></td>
-                            <td><input type="checkbox" name="responsiveness_rating" value="Very Dissatisfied"></td>
-                            <td><input type="checkbox" name="responsiveness_rating" value="Dissatisfied"></td>
-                            <td><input type="checkbox" name="responsiveness_rating" value="Satisfied"></td>
-                            <td><input type="checkbox" name="responsiveness_rating" value="Very Satisfied"></td>
-                        </tr>
-                        <tr>
-                            <td><p style="font-weight: bold; text-align: left;padding: 0; margin: 0;">Timeliness (Bilis ng Pagtugon)</p><p style="font-size: x-small;text-align: left;padding: 0; margin: 0;">Satisfaction with the timeliness of service/response to your needs (Kontento sa bilis ng serbisyo/pagtugon sa iyong pangangailangan)</p></td>
-                            <td><input type="checkbox" name="timeliness_rating" value="Very Dissatisfied"></td>
-                            <td><input type="checkbox" name="timeliness_rating" value="Dissatisfied"></td>
-                            <td><input type="checkbox" name="timeliness_rating" value="Satisfied"></td>
-                            <td><input type="checkbox" name="timeliness_rating" value="Very Satisfied"></td>
-                        </tr>
-                        <tr>
-                            <td><p style="font-weight: bold;text-align: left; padding: 0; margin: 0;">Communication (Pakikipag-usap)</p><p style="font-size: x-small;text-align: left;padding: 0; margin: 0;">Act of keeping citizens informed in a language they can easily understand and delivered courteously (Paggamit ng wika na madaling maunawan at naipapahayag nang magalang)</p></td>
-                            <td><input type="checkbox" name="communication_rating" value="Dissatisfied"></td>
-                            <td><input type="checkbox" name="communication_rating" value="Satisfied"></td>
-                            <td><input type="checkbox" name="communication_rating" value="Very Dissatisfied"></td>
-                            <td><input type="checkbox" name="communication_rating" value="Very Satisfied"></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <br>
-
-            <div class="form-group">
-                <label for="suggestions">Additional comments or suggestions (Karagdagang komento o suhestiyon):</label>
-                <textarea id="suggestions" name="suggestions" rows="5">{{ old(key: 'suggestions') }}</textarea>
-            </div>
-
-            <button type="submit" class="btn-submit">Submit</button>
-        </form>
+<div class="container">
+    <div class="center-logo-container">
+        <image src="{{ asset('storage/logo/logo-with-seals.png') }}">
     </div>
+    <h6 style="padding-top: ;">HUMAN RESOURCE DEVELOPMENT OFFICE</h6>
+    <h2>Customer Satisfaction Survey</h2>
 
-    <script>
-        // JavaScript to handle the visual selection of staffs
-        document.addEventListener('DOMContentLoaded', () => {
-            const staffItems = document.querySelectorAll('.staff-item');
-            const ratingTables = document.querySelectorAll('.rating-table');
-            const successMessage = document.getElementById('success-message');
+    @if(session('success'))
+        <div id="success-message" class="alert alert-success" role="alert"
+            style="background-color: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin-top: 20px;">
+            {{ session('success') }}
+        </div>
+    @endif
 
-            staffItems.forEach(item => {
-                item.addEventListener('click', () => {
-                    staffItems.forEach(i => i.classList.remove('selected'));
-                    item.classList.add('selected');
-                });
-            });
+    <form action="{{ route('survey.submit') }}" method="POST">
+        @csrf
 
-            ratingTables.forEach(table => {
-                const checkboxes = table.querySelectorAll('input[type="checkbox"]');
-                checkboxes.forEach(checkbox => {
-                    checkbox.addEventListener('change', function() {
-                        if (this.checked) {
-                            // Get all checkboxes with the same name as the one that was just checked
-                            const groupName = this.name;
-                            const groupCheckboxes = table.querySelectorAll(`input[name="${groupName}"]`);
+        <div id="surveyCarousel" class="carousel slide" data-bs-ride="false" data-bs-interval="false">
+            <div class="carousel-inner">
+                {{-- <div class="carousel-item active">
+                    <div class="question-slide">
+                        <h3>1. Date:</h3>
+                        <input type="date" name="submission_date" class="form-control" value="{{ now()->format('Y-m-d') }}" required onchange="nextSlide()">
+                        <button type="button" class="btn btn-secondary mt-3" onclick="prevSlide()" style="display:none;">Go Back</button>
+                    </div>
+                </div> --}}
 
-                            // Uncheck all checkboxes in the group except the current one
-                            groupCheckboxes.forEach(cb => {
-                                if (cb !== this) {
-                                    cb.checked = false;
-                                }
-                            });
-                        }
-                    });
-                });
-            });
+                <div class="carousel-item active">
+                    <div class="question-slide">
+                        <h4 style="padding-bottom: 10px">Attended by/Inasikaso ni:</h4>
+                        <div class="d-flex flex-wrap justify-content-center">
+                            @foreach($staffs as $staff)
+                                <div class="text-center staff-item">
+                                    <label>
+                                        <input type="radio" name="staff_id" value="{{ $staff->id }}" style="display:none;" required>
+                                        <img src="{{ $staff->getAvatarUrl() }}" class="rounded-circle staff-avatar" onclick="selectStaff(this, '{{ $staff->id }}')">
+                                    </label>
+                                    <br>
+                                    <span class="staff-name">{{ $staff->name }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                        {{-- <button type="button" class="btn btn-secondary mt-3" onclick="prevSlide()" style="display:none;">Go Back</button> --}}
+                    </div>
+                </div>
 
-            // Check if the element exists
-            if (successMessage) {
-                // Set a timeout to hide the element after 5000 milliseconds (5 seconds)
-                setTimeout(() => {
-                    successMessage.style.display = 'none';
-                }, 5000); // You can change this value to your preferred timeout in milliseconds
+                <div class="carousel-item">
+                    <div class="question-slide">
+                        <h4 style="padding-bottom: 20px">Service/s Received/ Serbisyong Natanggap:</h4>
+                        <select name="service_id" class="form-select" onchange="nextSlide()" style="height: 50px" required>
+                            <option value="">Select a service...</option>
+                            @foreach($services as $service)
+                                <option value="{{ $service->id }}">{{ $service->service_name }}</option>
+                            @endforeach
+                        </select>
+                        <button type="button" class="btn btn-primary mt-3" onclick="prevSlide()">Go Back</button>
+                    </div>
+                </div>
+
+                <div class="carousel-item">
+                    <div class="question-slide">
+                        <h4>RESPINSIVENESS (PAGTUGON)</h4>
+                        <p>Willingness to help, assist, and provide prompt service (Handang tumugon at magbigay nang mabilis na serbisyo)</p>
+                        <div class="d-flex flex-wrap justify-content-center">
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'responsiveness_rating', 'Very Dissatisfied')">
+                                <input type="radio" name="responsiveness_rating" value="Very Dissatisfied" style="display:none;" required>
+                                <span class="emoji-icon">😞</span>
+                                Very Dissatisfied
+                            </label>
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'responsiveness_rating', 'Dissatisfied')">
+                                <input type="radio" name="responsiveness_rating" value="Dissatisfied" style="display:none;">
+                                <span class="emoji-icon">🙁</span>
+                                Dissatisfied
+                            </label>
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'responsiveness_rating', 'Satisfied')">
+                                <input type="radio" name="responsiveness_rating" value="Satisfied" style="display:none;">
+                                <span class="emoji-icon">😊</span>
+                                Satisfied
+                            </label>
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'responsiveness_rating', 'Very Satisfied')">
+                                <input type="radio" name="responsiveness_rating" value="Very Satisfied" style="display:none;">
+                                <span class="emoji-icon">😁</span>
+                                Very Satisfied
+                            </label>
+                        </div>
+                        <button type="button" class="btn btn-primary mt-3" onclick="prevSlide()">Go Back</button>
+                    </div>
+                </div>
+
+                <div class="carousel-item">
+                    <div class="question-slide">
+                        <h4>Timeliness (BILIS NG PAGTUGON)</h4>
+                        <p>Satisfaction with the timeliness of service/response to your needs (Kontento sa bilis ng serbisyo/pagtugon sa iyong pangangailangan)</p>
+                        <div class="d-flex flex-wrap justify-content-center">
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'timeliness_rating', 'Very Dissatisfied')">
+                                <input type="radio" name="timeliness_rating" value="Very Dissatisfied" style="display:none;" required>
+                                <span class="emoji-icon">😞</span>
+                                Very Dissatisfied
+                            </label>
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'timeliness_rating', 'Dissatisfied')">
+                                <input type="radio" name="timeliness_rating" value="Dissatisfied" style="display:none;">
+                                <span class="emoji-icon">🙁</span>
+                                Dissatisfied
+                            </label>
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'timeliness_rating', 'Satisfied')">
+                                <input type="radio" name="timeliness_rating" value="Satisfied" style="display:none;">
+                                <span class="emoji-icon">😊</span>
+                                Satisfied
+                            </label>
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'timeliness_rating', 'Very Satisfied')">
+                                <input type="radio" name="timeliness_rating" value="Very Satisfied" style="display:none;">
+                                <span class="emoji-icon">😁</span>
+                                Very Satisfied
+                            </label>
+                        </div>
+                        <button type="button" class="btn btn-primary mt-3" onclick="prevSlide()">Go Back</button>
+                    </div>
+                </div>
+
+                <div class="carousel-item">
+                    <div class="question-slide">
+                        <h4>Communication (PAKIKIPAG-USAP)</h4>
+                        <p>Act of keeping citizens informed in a language they can easily understand and delivered courteously (Paggamit ng wika na madaling maunawaan at naipahayag ng magalang)</p>
+                        <div class="d-flex flex-wrap justify-content-center">
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'communication_rating', 'Very Dissatisfied')">
+                                <input type="radio" name="communication_rating" value="Very Dissatisfied" style="display:none;" required>
+                                <span class="emoji-icon">😞</span>
+                                Very Dissatisfied
+                            </label>
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'communication_rating', 'Dissatisfied')">
+                                <input type="radio" name="communication_rating" value="Dissatisfied" style="display:none;">
+                                <span class="emoji-icon">🙁</span>
+                                Dissatisfied
+                            </label>
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'communication_rating', 'Satisfied')">
+                                <input type="radio" name="communication_rating" value="Satisfied" style="display:none;">
+                                <span class="emoji-icon">😊</span>
+                                Satisfied
+                            </label>
+                            <label class="btn btn-outline-primary m-2 d-flex flex-column align-items-center" onclick="selectRating(this, 'communication_rating', 'Very Satisfied')">
+                                <input type="radio" name="communication_rating" value="Very Satisfied" style="display:none;">
+                                <span class="emoji-icon">😁</span>
+                                Very Satisfied
+                            </label>
+                        </div>
+                        <button type="button" class="btn btn-primary mt-3" onclick="prevSlide()">Go Back</button>
+                    </div>
+                </div>
+
+                <div class="carousel-item">
+                    <div class="question-slide">
+                        <h4 style="padding-bottom: 20px">Additional comments or suggestions:</h4>
+                        <textarea name="suggestions" class="form-control" rows="3" ></textarea>
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-primary me-2" onclick="prevSlide()">Go Back</button>
+                            <button type="button" class="btn btn-success" onclick="submitForm()">Submit</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </form>
+
+    <!-- Indicators -->
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#surveyCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#surveyCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#surveyCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        <button type="button" data-bs-target="#surveyCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
+        <button type="button" data-bs-target="#surveyCarousel" data-bs-slide-to="4" aria-label="Slide 5"></button>
+        <button type="button" data-bs-target="#surveyCarousel" data-bs-slide-to="5" aria-label="Slide 6"></button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const surveyCarouselEl = document.getElementById('surveyCarousel');
+    const surveyCarousel = new bootstrap.Carousel(surveyCarouselEl, {
+        touch: false,
+        interval: false
+    });
+
+    function nextSlide() {
+        surveyCarousel.next();
+    }
+
+    function prevSlide() {
+        surveyCarousel.prev();
+    }
+
+    function selectStaff(labelElement, staffId) {
+        const radioButton = labelElement.querySelector(`input[type="radio"][value="${staffId}"]`);
+        if (radioButton) {
+            radioButton.checked = true;
+        }
+        nextSlide();
+    }
+
+    function selectRating(labelElement, name, value) {
+        const radioButton = labelElement.querySelector(`input[name="${name}"][value="${value}"]`);
+        if (radioButton) {
+            radioButton.checked = true;
+        }
+        nextSlide();
+    }
+
+    // New function to handle form submission
+    function submitForm() {
+        const form = document.querySelector('form');
+        form.submit();
+    }
+
+    // 🔹 Update indicators dynamically
+    surveyCarouselEl.addEventListener('slid.bs.carousel', function (event) {
+        const indicators = document.querySelectorAll('.carousel-indicators button');
+        indicators.forEach((indicator, index) => {
+            indicator.classList.remove('active');
+            indicator.removeAttribute('aria-current');
+            if (index === event.to) {
+                indicator.classList.add('active');
+                indicator.setAttribute('aria-current', 'true');
             }
         });
-    </script>
+    });
+
+    setTimeout(function () {
+        let successMsg = document.getElementById('success-message');
+        if (successMsg) {
+            successMsg.style.transition = "opacity 0.5s ease";
+            successMsg.style.opacity = "0";
+            setTimeout(() => successMsg.remove(), 500); // remove after fadeout
+        }
+    }, 5000);
+</script>
 </body>
 </html>

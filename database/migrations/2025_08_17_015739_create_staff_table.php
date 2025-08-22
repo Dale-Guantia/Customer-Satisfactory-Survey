@@ -14,6 +14,9 @@ return new class extends Migration
         Schema::create('staffs', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('emp_no')->nullable();
+            $table->string('department')->nullable();
+            $table->string('division')->nullable();
             $table->string('avatar')->nullable(); // Stores the file path of the image
             $table->timestamps();
         });

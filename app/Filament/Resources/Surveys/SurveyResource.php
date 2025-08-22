@@ -2,17 +2,19 @@
 
 namespace App\Filament\Resources\Surveys;
 
+use Filament\Support\Icons\Heroicon;
 use App\Filament\Resources\Surveys\Pages\CreateSurvey;
 use App\Filament\Resources\Surveys\Pages\EditSurvey;
 use App\Filament\Resources\Surveys\Pages\ListSurveys;
+use App\Filament\Resources\Surveys\Pages\ViewSurveys;
 use App\Filament\Resources\Surveys\Schemas\SurveyForm;
 use App\Filament\Resources\Surveys\Tables\SurveysTable;
 use App\Models\Survey;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+
 
 class SurveyResource extends Resource
 {
@@ -43,8 +45,9 @@ class SurveyResource extends Resource
     {
         return [
             'index' => ListSurveys::route('/'),
-            'create' => CreateSurvey::route('/create'),
-            'edit' => EditSurvey::route('/{record}/edit'),
+            'view' => ViewSurveys::route('/{record}'),
+            // 'create' => CreateSurvey::route('/create'),
+            // 'edit' => EditSurvey::route('/{record}/edit'),
         ];
     }
 }

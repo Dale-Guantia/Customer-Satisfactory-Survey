@@ -6,6 +6,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
 
@@ -15,10 +16,11 @@ class SurveysTable
     {
         return $table
             ->columns([
-                TextColumn::make('date')
+                TextColumn::make('submission_date')
                     ->date()
                     ->sortable(),
-                TextColumn::make('service_received')
+                TextColumn::make('service.service_name')
+                    ->label('Service Received')
                     ->searchable(),
                 TextColumn::make('staff.name')
                     ->label('Staff Rated')
@@ -31,7 +33,8 @@ class SurveysTable
                 //
             ])
             ->recordActions([
-                EditAction::make(),
+                // EditAction::make(),
+                ViewAction::make(),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

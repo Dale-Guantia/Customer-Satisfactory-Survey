@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Staff;
 use App\Models\Survey;
+use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -12,15 +13,16 @@ class SurveyController extends Controller
     public function showForm()
     {
         $staffs = Staff::all();
-        return view('survey_form', compact('staffs'));
+        $services = Service::all();
+        return view('survey_form', compact('staffs', 'services'));
     }
 
     public function submitForm(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'date' => 'required|date',
-            'service_received' => 'required|string|max:255',
+            // 'submission_date' => 'required|date',
             'staff_id' => 'required|exists:staffs,id',
+            'service_id' => 'required|exists:services,id',
             'responsiveness_rating' => 'required|string',
             'timeliness_rating' => 'required|string',
             'communication_rating' => 'required|string',
@@ -32,8 +34,8 @@ class SurveyController extends Controller
         }
 
         Survey::create([
-            'date' => $request->input('date'),
-            'service_received' => $request->input('service_received'),
+            'submission_date' => now(),
+            'service_id' => $request->input('service_id'),
             'staff_id' => $request->input('staff_id'),
             'responsiveness_rating' => $request->input('responsiveness_rating'),
             'timeliness_rating' => $request->input('timeliness_rating'),

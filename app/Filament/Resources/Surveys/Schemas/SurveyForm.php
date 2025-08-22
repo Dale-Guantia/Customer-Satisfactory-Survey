@@ -20,9 +20,10 @@ return $schema
             Section::make('Survey Details') // Create the first section
                 ->description('Enter the basic details of the survey.')
                 ->schema([
-                    DatePicker::make('date')
+                    DatePicker::make('submission_date')
                         ->required(),
-                    TextInput::make('service_received')
+                    Select::make('service_id') // Use Select instead of TextInput
+                        ->relationship('service', 'service_name') // Define the relationship to the 'service' model and display the 'name'
                         ->required(),
                     Select::make('staff_id')
                         ->label('Attended by')
